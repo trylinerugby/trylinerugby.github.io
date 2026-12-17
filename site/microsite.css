@@ -26,12 +26,12 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 h1{font-size:min(calc(182vw/var(--letters)),150px);line-height:.86;letter-spacing:-.01em}
 h2{font-size:38px;line-height:1;margin-bottom:8px}
 .hoop p{max-width:34em}
+.hoop p+p{margin-top:8px}
 .play .btn{display:flex;align-items:center;justify-content:center;min-height:68px;padding:8px 20px;border-radius:6px;background:var(--flood);color:var(--flood-ink);font-weight:700;font-size:23px;text-decoration:none}
 .play .btn:hover{background:#ffdc70}
 .play .btn:focus-visible{outline-color:var(--light)}
 .play .app{margin-top:12px;background:none;color:var(--light);border:2px solid currentColor;font-size:19px;min-height:56px}
 .play .app:hover{background:none;text-decoration:underline}
-.play p{margin-top:12px;font-size:17px}
 .pass{display:flex;align-items:center;gap:20px}
 .pass img{flex:none;width:132px;height:132px;display:block}
 .foot{font-size:15px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}

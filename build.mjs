@@ -56,14 +56,16 @@ const head = (title, description, { css = 'club.css', theme = '#0b130e', image =
 const app = appStore ? `<a class="btn" href="${esc(appStore)}">Get the iPhone App</a>\n` : '';
 const links = '<a href="/play/privacy.html">Privacy</a> <a href="/play/support.html">Support</a>';
 /* A club with its own artwork (art in clubs.json: site/art/<art>-640.webp, -960.webp and -share.jpg) gets a microsite instead of the plain page. */
+/* What the training was checked against, and no more: the age groups against the RFU's age-grade rules, the technique against World Rugby's coaching guidance. */
+const TRAINING = "The training is designed around the RFU's age-grade rules and World Rugby's coaching guidance, to improve understanding and technique. Neither has endorsed it.";
 function microsite(c) {
   if (!c.line || !c.artAlt || c.artSize?.length !== 2) throw new Error(`${c.name} has art, so it also needs line, artAlt and artSize in clubs.json.`);
   for (const f of ['640.webp', '960.webp', 'share.jpg']) fs.accessSync(path.join(here, `site/art/${c.art}-${f}`));
   fs.mkdirSync(path.join(out, c.slug), { recursive:true });
   fs.copyFileSync(path.join(here, `qr/${c.slug}.svg`), path.join(out, c.slug, 'qr.svg'));
-  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Try the game here: rugby sevens on your phone, as ${c.name}. Free in your browser.`, { css:'microsite.css', theme:c.trim, image:`art/${c.art}-share.jpg` }) + `<body style="--dark:${c.kit};--light:${c.trim};--letters:${[...c.name].length}">
+  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby`, `Try the game here. Play as ${c.name}, free on your phone.`, { css:'microsite.css', theme:c.trim, image:`art/${c.art}-share.jpg` }) + `<body style="--dark:${c.kit};--light:${c.trim};--letters:${[...c.name].length}">
 <header class="players">
-<p class="game">Tryline Rugby Sevens</p>
+<p class="game">Tryline Rugby</p>
 <img src="/art/${c.art}-960.webp" srcset="/art/${c.art}-640.webp 640w, /art/${c.art}-960.webp 960w" sizes="(min-width:760px) 46vw, 112vw" width="${c.artSize[0]}" height="${c.artSize[1]}" alt="${esc(c.artAlt)}">
 </header>
 <main class="shirt">
@@ -71,9 +73,8 @@ function microsite(c) {
 <div class="hoop"><h2>Try the game here</h2><p>${esc(c.line)}</p></div>
 <div class="hoop dark play">
 <a class="btn" href="/play/#club=${encodeURIComponent(c.name)}">Play as ${esc(c.name)}</a>
-${appStore ? `<a class="btn app" href="${esc(appStore)}">Get the iPhone App</a>\n` : ''}<p>Turn your phone sideways to play.</p>
-</div>
-<div class="hoop"><h2>Seven a side, one stick, three buttons</h2><p>Pass, kick and sprint through a quick match, or pick from the short skill games. Play it as Minis, Juniors or Adults.</p></div>
+${appStore ? `<a class="btn app" href="${esc(appStore)}">Get the iPhone App</a>\n` : ''}</div>
+<div class="hoop"><h2>Rugby, tournaments, training</h2><p>Play as Minis, Juniors or Adults.</p><p>${esc(TRAINING)}</p></div>
 <div class="hoop dark pass"><img src="qr.svg" width="132" height="132" alt="QR code for this page"><div><h2>Pass it on</h2><p>Point a phone's camera at the code to open this page.</p></div></div>
 <footer class="hoop foot"><p>An independent game, not run by the club.<br>${links}</p></footer>
 </main>
