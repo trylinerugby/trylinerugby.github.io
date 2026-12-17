@@ -1,0 +1,33 @@
+/* The front page and the club pages: the game's own colours and type (play/pages.css), under a band of the club's shirt. */
+:root{
+  --night:#0b130e; --rule-hi:#3a5242; --chalk:#f1eee4; --chalk-dim:#a7b4a9; --flood:#ffcf3d; --flood-ink:#1c1500;
+  --display:'Big Shoulders Display','Arial Narrow','Helvetica Neue Condensed',Impact,sans-serif;
+  --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--night);color:var(--chalk);font:18px/1.5 var(--body)}
+.shirt{flex:1 1 0;min-height:88px;background:var(--kit)}
+.shirt.hoops{background:repeating-linear-gradient(var(--kit) 0 44px,var(--trim) 44px 88px)}
+.shirt.plain{border-bottom:20px solid var(--trim)}
+.page{width:100%;max-width:560px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(20px,env(safe-area-inset-left,0px))}
+.game{margin:0 0 8px;color:var(--chalk-dim)}
+h1{margin:0 0 16px;font:900 clamp(52px,17vw,88px)/.88 var(--display);text-transform:uppercase;overflow-wrap:break-word}
+p{margin:0 0 24px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0 0 12px;padding:8px 16px;border:2px solid var(--rule-hi);border-radius:6px;color:var(--chalk);font:700 18px/1.2 var(--body);text-decoration:none}
+.btn.main{min-height:64px;background:var(--flood);border-color:var(--flood);color:var(--flood-ink);font-size:21px}
+.btn:hover{border-color:var(--chalk)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.turn{margin:0 0 32px;color:var(--chalk-dim);font-size:16px;text-align:center}
+.foot{margin:0;color:var(--chalk-dim);font-size:14px}
+.foot a{display:inline-block;padding:8px 12px 8px 0;color:inherit}
+@media (orientation:landscape) and (max-height:500px){
+  body{flex-direction:row}
+  .shirt{flex:0 0 28%}
+  .shirt.plain{border-bottom:0;border-right:20px solid var(--trim)}
+  .page{max-width:none;padding-top:20px}
+  h1{font-size:52px}
+  p{margin-bottom:16px}
+  .turn{margin-bottom:12px}
+}

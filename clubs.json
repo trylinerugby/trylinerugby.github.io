@@ -1,0 +1,7 @@
+{
+  "appStore": null,
+  "clubs": [
+    { "slug": "farnham", "name": "Farnham", "kit": "#1a1a1a", "trim": "#f2efe6", "hoops": true },
+    { "slug": "guildford", "name": "Guildford", "kit": "#1a1e4f", "trim": "#ffc014", "hoops": false }
+  ]
+}
