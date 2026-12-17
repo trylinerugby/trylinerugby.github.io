@@ -2,7 +2,7 @@
   "appStore": null,
   "clubs": [
     { "slug": "farnham", "name": "Farnham", "kit": "#1a1a1a", "trim": "#f2efe6", "hoops": true,
-      "line": "Rugby sevens on your phone. It's free, with nothing to install.",
+      "line": "Free on your phone. Nothing to install.",
       "art": "farnham", "artSize": [960, 1301], "artAlt": "Three rugby players in black and white hooped shirts running forward, the one in front carrying the ball" },
     { "slug": "guildford", "name": "Guildford", "kit": "#1a1e4f", "trim": "#ffc014", "hoops": false }
   ]
