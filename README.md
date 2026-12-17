@@ -3,6 +3,8 @@
 https://trylinerugby.github.io/ serves the web game at `/play/`, and a page for each club to share or put on a poster.
 
 - **Club pages:** `clubs.json`. `slug` is the address (`/farnham`), `name` is the club exactly as the game names it, `kit` and `trim` are its colours. Add a club there and the next publish gives it a page.
+- **Microsites:** a club with `art` in `clubs.json` gets the fuller page in its own hoops (`site/microsite.css`) instead of the plain one. It needs `site/art/<art>-640.webp`, `-960.webp` and `-share.jpg` (1200 x 630, the picture a shared link shows), `artSize`, `artAlt`, a one-sentence `line`, and `qr/<slug>.svg`. Keep the kit to the club's colours: no crest, sponsor or maker's logo.
+- **Farnham's artwork** was made with an AI image generator (gpt-image-2.5 through ElevenLabs) on 17 December 2026. The players are invented.
 - **App Store button:** set `appStore` in `clubs.json` to the app's link once the app is on sale. Every page then shows Get the iPhone App.
 - **The game:** copied from the game's own repository on every publish: each push here, every morning, or by hand (Actions, Publish the site, Run workflow). Never edit the game here.
 - **QR codes:** `qr/`. Each holds its club page's address, so the page can change without printing again. Keep the addresses working once a poster is up.
