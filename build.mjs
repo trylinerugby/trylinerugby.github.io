@@ -36,36 +36,63 @@ sw = sw.replace(was, sha(after)).replace(version[0], `const VERSION = '${sha(ver
 fs.writeFileSync(path.join(play, 'sw.js'), sw);
 
 /* ---------- the pages ---------- */
-const head = (title, description) => `<!doctype html>
+const head = (title, description, { css = 'club.css', theme = '#0b130e', image = 'play/icons/icon-512.png' } = {}) => `<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b130e">
+<meta name="theme-color" content="${theme}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${SITE}play/icons/icon-512.png">
+<meta property="og:image" content="${SITE}${image}">
 <link rel="icon" href="/play/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/play/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/play/fonts/fonts.css">
-<link rel="stylesheet" href="/club.css">
+<link rel="stylesheet" href="/${css}">
 </head>
 `;
 const app = appStore ? `<a class="btn" href="${esc(appStore)}">Get the iPhone App</a>\n` : '';
 const links = '<a href="/play/privacy.html">Privacy</a> <a href="/play/support.html">Support</a>';
+/* A club with its own artwork (art in clubs.json: site/art/<art>-640.webp, -960.webp and -share.jpg) gets a microsite instead of the plain page. */
+function microsite(c) {
+  if (!c.line || !c.artAlt || c.artSize?.length !== 2) throw new Error(`${c.name} has art, so it also needs line, artAlt and artSize in clubs.json.`);
+  for (const f of ['640.webp', '960.webp', 'share.jpg']) fs.accessSync(path.join(here, `site/art/${c.art}-${f}`));
+  fs.mkdirSync(path.join(out, c.slug), { recursive:true });
+  fs.copyFileSync(path.join(here, `qr/${c.slug}.svg`), path.join(out, c.slug, 'qr.svg'));
+  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Try the game here: rugby sevens on your phone, as ${c.name}. Free in your browser.`, { css:'microsite.css', theme:c.trim, image:`art/${c.art}-share.jpg` }) + `<body style="--dark:${c.kit};--light:${c.trim};--letters:${[...c.name].length}">
+<header class="players">
+<p class="game">Tryline Rugby Sevens</p>
+<img src="/art/${c.art}-960.webp" srcset="/art/${c.art}-640.webp 640w, /art/${c.art}-960.webp 960w" sizes="(min-width:760px) 46vw, 112vw" width="${c.artSize[0]}" height="${c.artSize[1]}" alt="${esc(c.artAlt)}">
+</header>
+<main class="shirt">
+<div class="hoop dark name"><h1>${esc(c.name)}</h1></div>
+<div class="hoop"><h2>Try the game here</h2><p>${esc(c.line)}</p></div>
+<div class="hoop dark play">
+<a class="btn" href="/play/#club=${encodeURIComponent(c.name)}">Play as ${esc(c.name)}</a>
+${appStore ? `<a class="btn app" href="${esc(appStore)}">Get the iPhone App</a>\n` : ''}<p>Turn your phone sideways to play.</p>
+</div>
+<div class="hoop"><h2>Seven a side, one stick, three buttons</h2><p>Pass, kick and sprint through a quick match, or pick from the short skill games. Play it as Minis, Juniors or Adults.</p></div>
+<div class="hoop dark pass"><img src="qr.svg" width="132" height="132" alt="QR code for this page"><div><h2>Pass it on</h2><p>Point a phone's camera at the code to open this page.</p></div></div>
+<footer class="hoop foot"><p>An independent game, not run by the club.<br>${links}</p></footer>
+</main>
+</body>
+</html>
+`);
+}
 for (const c of clubs) {
   if (!/^[a-z0-9-]+$/.test(c.slug) || c.slug === 'play') throw new Error('Not a usable address: ' + c.slug);
   if (![c.kit, c.trim].every(v => /^#[0-9a-f]{6}$/i.test(v))) throw new Error('Not a colour: ' + c.name);
-  if (!after.includes(`name:'${c.name}'`)) throw new Error('The game has no club called ' + c.name);
+  if (!after.includes(`name:'${c.name.replace(/'/g, "\\'")}'`)) throw new Error('The game has no club called ' + c.name);
+  if (c.art) { microsite(c); continue; }
   write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Quick rugby sevens on your phone, as ${c.name}. Free in your browser.`) + `<body style="--kit:${c.kit};--trim:${c.trim}">
 <div class="shirt ${c.hoops ? 'hoops' : 'plain'}" aria-hidden="true"></div>
 <main class="page">
 <p class="game">Tryline Rugby Sevens</p>
 <h1>Play as ${esc(c.name)}</h1>
 <p>Quick rugby sevens on your phone. Free in your browser, with nothing to install.</p>
-<a class="btn main" href="/play/#club=${c.slug}">Play Now</a>
+<a class="btn main" href="/play/#club=${encodeURIComponent(c.name)}">Play Now</a>
 ${app}<p class="turn">Turn your phone sideways to play.</p>
 <p class="foot">An independent game, not run by the club.<br>${links}</p>
 </main>
@@ -99,6 +126,7 @@ write('404.html', head('Page Not Found · Tryline Rugby Sevens', 'This page does
 </body>
 </html>
 `);
-fs.copyFileSync(path.join(here, 'site/club.css'), path.join(out, 'club.css'));
+for (const f of ['club.css', 'microsite.css']) fs.copyFileSync(path.join(here, 'site', f), path.join(out, f));
+fs.cpSync(path.join(here, 'site/art'), path.join(out, 'art'), { recursive:true });
 write('.nojekyll', '');
 console.log(`Built ${clubs.length} club pages and the game into ${out}`);
