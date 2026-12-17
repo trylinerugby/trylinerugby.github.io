@@ -57,6 +57,7 @@ const app = appStore ? `<a class="btn" href="${esc(appStore)}">Get the iPhone Ap
 const links = '<a href="/play/privacy.html">Privacy</a> <a href="/play/support.html">Support</a>';
 /* A club with its own artwork (art in clubs.json: site/art/<art>-640.webp, -960.webp and -share.jpg) gets a microsite instead of the plain page. */
 function microsite(c) {
+  if (!c.line || !c.artAlt || c.artSize?.length !== 2) throw new Error(`${c.name} has art, so it also needs line, artAlt and artSize in clubs.json.`);
   for (const f of ['640.webp', '960.webp', 'share.jpg']) fs.accessSync(path.join(here, `site/art/${c.art}-${f}`));
   fs.mkdirSync(path.join(out, c.slug), { recursive:true });
   fs.copyFileSync(path.join(here, `qr/${c.slug}.svg`), path.join(out, c.slug, 'qr.svg'));
@@ -69,10 +70,10 @@ function microsite(c) {
 <div class="hoop dark name"><h1>${esc(c.name)}</h1></div>
 <div class="hoop"><h2>Try the game here</h2><p>${esc(c.line)}</p></div>
 <div class="hoop dark play">
-<a class="btn" href="/play/#club=${c.slug}">Play as ${esc(c.name)}</a>
+<a class="btn" href="/play/#club=${encodeURIComponent(c.name)}">Play as ${esc(c.name)}</a>
 ${appStore ? `<a class="btn app" href="${esc(appStore)}">Get the iPhone App</a>\n` : ''}<p>Turn your phone sideways to play.</p>
 </div>
-<div class="hoop"><h2>Seven a side, one stick, three buttons</h2><p>Pass, kick and sprint through a quick match, or pick from ten short skill games. Play it as Minis, Juniors or Adults.</p></div>
+<div class="hoop"><h2>Seven a side, one stick, three buttons</h2><p>Pass, kick and sprint through a quick match, or pick from the short skill games. Play it as Minis, Juniors or Adults.</p></div>
 <div class="hoop dark pass"><img src="qr.svg" width="132" height="132" alt="QR code for this page"><div><h2>Pass it on</h2><p>Point a phone's camera at the code to open this page.</p></div></div>
 <footer class="hoop foot"><p>An independent game, not run by the club.<br>${links}</p></footer>
 </main>
@@ -83,7 +84,7 @@ ${appStore ? `<a class="btn app" href="${esc(appStore)}">Get the iPhone App</a>\
 for (const c of clubs) {
   if (!/^[a-z0-9-]+$/.test(c.slug) || c.slug === 'play') throw new Error('Not a usable address: ' + c.slug);
   if (![c.kit, c.trim].every(v => /^#[0-9a-f]{6}$/i.test(v))) throw new Error('Not a colour: ' + c.name);
-  if (!after.includes(`name:'${c.name}'`)) throw new Error('The game has no club called ' + c.name);
+  if (!after.includes(`name:'${c.name.replace(/'/g, "\\'")}'`)) throw new Error('The game has no club called ' + c.name);
   if (c.art) { microsite(c); continue; }
   write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Quick rugby sevens on your phone, as ${c.name}. Free in your browser.`) + `<body style="--kit:${c.kit};--trim:${c.trim}">
 <div class="shirt ${c.hoops ? 'hoops' : 'plain'}" aria-hidden="true"></div>
@@ -91,7 +92,7 @@ for (const c of clubs) {
 <p class="game">Tryline Rugby Sevens</p>
 <h1>Play as ${esc(c.name)}</h1>
 <p>Quick rugby sevens on your phone. Free in your browser, with nothing to install.</p>
-<a class="btn main" href="/play/#club=${c.slug}">Play Now</a>
+<a class="btn main" href="/play/#club=${encodeURIComponent(c.name)}">Play Now</a>
 ${app}<p class="turn">Turn your phone sideways to play.</p>
 <p class="foot">An independent game, not run by the club.<br>${links}</p>
 </main>
