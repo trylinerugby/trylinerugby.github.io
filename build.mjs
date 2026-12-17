@@ -63,7 +63,7 @@ function microsite(c) {
   for (const f of ['640.webp', '960.webp', 'share.jpg']) fs.accessSync(path.join(here, `site/art/${c.art}-${f}`));
   fs.mkdirSync(path.join(out, c.slug), { recursive:true });
   fs.copyFileSync(path.join(here, `qr/${c.slug}.svg`), path.join(out, c.slug, 'qr.svg'));
-  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby`, `Try the game here. Play as ${c.name}, free on your phone.`, { css:'microsite.css', theme:c.trim, image:`art/${c.art}-share.jpg` }) + `<body style="--dark:${c.kit};--light:${c.trim};--letters:${[...c.name].length}">
+  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby`, `Try the game here. Play as ${c.name}.`, { css:'microsite.css', theme:c.trim, image:`art/${c.art}-share.jpg` }) + `<body style="--dark:${c.kit};--light:${c.trim};--letters:${[...c.name].length}">
 <header class="players">
 <p class="game">Tryline Rugby</p>
 <img src="/art/${c.art}-960.webp" srcset="/art/${c.art}-640.webp 640w, /art/${c.art}-960.webp 960w" sizes="(min-width:760px) 46vw, 112vw" width="${c.artSize[0]}" height="${c.artSize[1]}" alt="${esc(c.artAlt)}">
@@ -87,12 +87,12 @@ for (const c of clubs) {
   if (![c.kit, c.trim].every(v => /^#[0-9a-f]{6}$/i.test(v))) throw new Error('Not a colour: ' + c.name);
   if (!after.includes(`name:'${c.name.replace(/'/g, "\\'")}'`)) throw new Error('The game has no club called ' + c.name);
   if (c.art) { microsite(c); continue; }
-  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Quick rugby sevens on your phone, as ${c.name}. Free in your browser.`) + `<body style="--kit:${c.kit};--trim:${c.trim}">
+  write(`${c.slug}/index.html`, head(`Play as ${c.name} · Tryline Rugby Sevens`, `Quick rugby sevens on your phone, as ${c.name}.`) + `<body style="--kit:${c.kit};--trim:${c.trim}">
 <div class="shirt ${c.hoops ? 'hoops' : 'plain'}" aria-hidden="true"></div>
 <main class="page">
 <p class="game">Tryline Rugby Sevens</p>
 <h1>Play as ${esc(c.name)}</h1>
-<p>Quick rugby sevens on your phone. Free in your browser, with nothing to install.</p>
+<p>Quick rugby sevens on your phone.</p>
 <a class="btn main" href="/play/#club=${encodeURIComponent(c.name)}">Play Now</a>
 ${app}<p class="turn">Turn your phone sideways to play.</p>
 <p class="foot">An independent game, not run by the club.<br>${links}</p>
@@ -101,11 +101,11 @@ ${app}<p class="turn">Turn your phone sideways to play.</p>
 </html>
 `);
 }
-write('index.html', head('Tryline Rugby Sevens', 'Quick rugby sevens on your phone. Free in your browser.') + `<body style="--kit:#0f3b24;--trim:#f1eee4">
+write('index.html', head('Tryline Rugby Sevens', 'Quick rugby sevens on your phone.') + `<body style="--kit:#0f3b24;--trim:#f1eee4">
 <div class="shirt plain" aria-hidden="true"></div>
 <main class="page">
 <h1>Tryline Rugby Sevens</h1>
-<p>Quick rugby sevens on your phone. Free in your browser, with nothing to install.</p>
+<p>Quick rugby sevens on your phone.</p>
 <a class="btn main" href="/play/">Play Now</a>
 ${app}${clubs.map(c => `<a class="btn" href="/${c.slug}/">Play as ${esc(c.name)}</a>`).join('\n')}
 <p class="foot">${links}</p>
