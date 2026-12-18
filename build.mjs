@@ -83,7 +83,7 @@ function microsite(c) {
   const club = fan ? `<div class="hoop dark club"><h2>Back ${n}</h2>
 <p>Super Fan is a one-off £3.99 in the iPhone app. ${n} gets ${fan.share}% of what Apple pays us for every one, after Apple's commission and VAT, paid every three months.</p>
 <p>You get:</p>
-<ul><li>Everything in the Full Game, plus Add Your Team</li><li>${n}'s colours on the game's home screen</li><li>The club's name on your Super Fan badge</li><li>A gold Super Fan trophy for ${n}</li><li>${n} first in Career and Championship</li></ul>
+<ul><li>Everything in the Full Game</li><li>${n}'s colours on the game's home screen</li><li>The club's name on your Super Fan badge</li><li>A gold Super Fan trophy for ${n}</li><li>${n} first in Career and Championship</li></ul>
 <p>We don't learn who bought it, and nor does the club. Grown-up Super Fans (18 and over) can choose to add their name to the ${n} Supporters' Wall on <a href="/play/superfan.html">our Super Fan page</a>.</p>
 ${appStore ? `<a class="btn" href="${esc(appStore)}">Get Super Fan in the iPhone App</a>` : '<p class="soon">The iPhone app is still in the changing room, not on the App Store yet.</p>'}
 </div>
