@@ -131,3 +131,24 @@ for (const f of ['club.css', 'microsite.css']) fs.copyFileSync(path.join(here, '
 fs.cpSync(path.join(here, 'site/art'), path.join(out, 'art'), { recursive:true });
 write('.nojekyll', '');
 console.log(`Built ${clubs.length} club pages and the game into ${out}`);
+
+// Unlisted team review only. The Pages workflow checks out Games beside the web game.
+const reviewSlug = 'farnham-ccf043f66c7f';
+const reviewDir = path.resolve(game, '..', reviewSlug);
+if (fs.existsSync(path.join(reviewDir, 'index.html'))) {
+  const route = 'review/' + reviewSlug;
+  const target = path.join(out, route);
+  fs.mkdirSync(target, { recursive:true });
+  fs.cpSync(path.join(reviewDir, 'play'), path.join(target, 'play'), { recursive:true });
+  fs.copyFileSync(path.join(reviewDir, 'farnham-960.webp'), path.join(target, 'farnham-960.webp'));
+  // QR version 5-M, 37 x 37 modules. https://trylinerugby.github.io/review/farnham-ccf043f66c7f/play/
+  const modules = Buffer.from('/q+cc/wTKo0QboLxoLt1cFDl266+Ma7BcChFB/qqqq/gFhG2AIucmAfNpeOW75S41WwI6y/6SuumxOBj/oTSvmJajwZ3mhIeYHQW3jOea0ekw4+n9bqdCdnkzVxnuP1YclZ24J7C3wS+x4goc5P2S/SIkmRBQbfsAY1Md6Bgw/0Cbbgm+PqARNakQ/vHJCoQR49VH7rsI4/10NbsOG6OK+GBBLTKQW/qlfoTgA==', 'base64');
+  let d = '';
+  for (let i = 0; i < 37*37; i++) {
+    if (modules[i >> 3] & (128 >> (i & 7))) d += 'M' + (i % 37 + 4) + ' ' + (Math.floor(i / 37) + 4) + 'h1v1h-1z';
+  }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 45 45" shape-rendering="crispEdges"><rect width="45" height="45" fill="#fff"/><path d="' + d + '"/></svg>';
+  const reviewPage = fs.readFileSync(path.join(reviewDir, 'index.html'), 'utf8');
+  write(route + '/index.html', reviewPage.replace(/(<img\b[^>]*class="qr"[^>]*src=")[^"]+"/g,
+    (_, prefix) => prefix + 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64') + '"'));
+}
