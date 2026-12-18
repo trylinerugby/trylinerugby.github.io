@@ -27,11 +27,18 @@ h1{font-size:min(calc(182vw/var(--letters)),150px);line-height:.86;letter-spacin
 h2{font-size:38px;line-height:1;margin-bottom:8px}
 .hoop p{max-width:34em}
 .hoop p+p{margin-top:8px}
-.play .btn{display:flex;align-items:center;justify-content:center;min-height:68px;padding:8px 20px;border-radius:6px;background:var(--flood);color:var(--flood-ink);font-weight:700;font-size:23px;text-decoration:none}
-.play .btn:hover{background:#ffdc70}
+.play .btn,.club .btn{display:flex;align-items:center;justify-content:center;min-height:68px;padding:8px 20px;border-radius:6px;background:var(--flood);color:var(--flood-ink);font-weight:700;font-size:23px;text-decoration:none}
+.play .btn:hover,.club .btn:hover{background:#ffdc70}
 .play .btn:focus-visible{outline-color:var(--light)}
 .play .app{margin-top:12px;background:none;color:var(--light);border:2px solid currentColor;font-size:19px;min-height:56px}
 .play .app:hover{background:none;text-decoration:underline}
+.club ul{margin:8px 0 0;padding-left:1.15em;max-width:34em}
+.club li+li{margin-top:4px}
+.club ul+p{margin-top:12px}
+.club li::marker{color:var(--flood)}
+.club .btn{margin-top:16px}
+.club .btn:focus-visible{outline-color:var(--light)}
+.club .soon{margin-top:14px;font-weight:700}
 .pass{display:flex;align-items:center;gap:20px}
 .pass img{flex:none;width:132px;height:132px;display:block}
 .foot{font-size:15px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
@@ -48,7 +55,7 @@ h2{font-size:38px;line-height:1;margin-bottom:8px}
   .name{padding-block:12px 20px}
   h1{font-size:calc(85vw/var(--letters))}
   h2{font-size:clamp(34px,3.6vw,54px)}
-  .play .btn{align-self:flex-start;min-width:min(100%,340px)}
+  .play .btn,.club .btn{align-self:flex-start;min-width:min(100%,340px)}
   .foot{flex:0 0 auto}
 }
 @media (min-width:1000px){ body{font-size:21px} .pass img{width:168px;height:168px} }
