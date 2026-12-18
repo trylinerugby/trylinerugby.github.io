@@ -15,7 +15,14 @@ const SITE = 'https://trylinerugby.github.io/', OLD = /https:\/\/[a-z0-9-]+\.git
 const { appStore, clubs } = JSON.parse(fs.readFileSync(path.join(here, 'clubs.json'), 'utf8'));
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
-const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(out, file)), { recursive:true }); fs.writeFileSync(path.join(out, file), text); };
+/* Words the site's own pages never use, checked on every page it writes, tags and attributes included (titles, link previews, alt
+   text): the game is never called free (a free kick is rugby), no dash or arrow, and a purchase is never called giving. */
+const NEVER = /\bfree\b(?![\s-]+kicks?\b)|[\u2012-\u2015\u2190-\u21ff\u27f0-\u27ff\u2794-\u27bf]|donat|charit|fundrais/i;
+const write = (file, text) => {
+  const bad = /\.html$/.test(file) && NEVER.exec(text.replace(/&amp;/g, '&'));
+  if (bad) throw new Error(`${file} says something the site never should: ${bad[0]}`);
+  fs.mkdirSync(path.dirname(path.join(out, file)), { recursive:true }); fs.writeFileSync(path.join(out, file), text);
+};
 
 /* ---------- the game ---------- */
 const { shellAssets } = await import(pathToFileURL(path.join(game, 'tools/build.mjs')));
@@ -62,16 +69,18 @@ const TRAINING = "The training is designed around the RFU's age-grade rules and 
 /* Super Fan clubs, read from the game itself (FAN_CLUBS in its src/store.js: plain literals, as tools/listing.mjs reads them). A club's
    page shows its Super Fan hoop, with its share, only when the game has that club agreed: the same rule as the game's own offer and
    its superfan.html, so a share is never published before the club has confirmed it in writing. */
-const fanList = /const FAN_CLUBS = (\[[\s\S]*?\n\]);/.exec(after);
+const fanList = /const FAN_CLUBS\s*=\s*(\[[\s\S]*?\n\]);/.exec(after);
 if (!fanList) throw new Error('The game no longer has FAN_CLUBS where this build expects it.');
 const FAN_CLUBS = vm.runInNewContext(fanList[1], Object.create(null), { timeout:100 });
 function fanOffer(c) {
   if (!c.fan) return null;
   const f = FAN_CLUBS.find(x => x && x.key === c.fan);
   if (!f) throw new Error(`${c.name}'s fan key ${c.fan} is not in the game's FAN_CLUBS.`);
-  return f.agreed === true && Number.isInteger(f.share) && f.share > 0 && f.share <= 100 ? f : null;
+  if (f.agreed !== true) return null;
+  /* The game's own test (storeShareOk, src/store.js): an agreed club with a share it would not offer fails the build, never a quiet gap. */
+  if (!(typeof f.share === 'number' && Number.isFinite(f.share) && f.share > 0 && f.share <= 100)) throw new Error(`${c.name} is agreed in the game but its share is not usable: ${f.share}`);
+  return f;
 }
-const NEVER = /\bfree\b|[\u2013\u2014\u2190-\u2199]|donat|charit/i;   // the pages never call the game free, use a dash or an arrow, or call a purchase giving
 function microsite(c) {
   if (!c.line || !c.artAlt || c.artSize?.length !== 2) throw new Error(`${c.name} has art, so it also needs line, artAlt and artSize in clubs.json.`);
   for (const f of ['640.webp', '960.webp', 'share.jpg']) fs.accessSync(path.join(here, `site/art/${c.art}-${f}`));
@@ -84,7 +93,7 @@ function microsite(c) {
 <p>Super Fan is a one-off £3.99 in the iPhone app. ${n} gets ${fan.share}% of what Apple pays us for every one, after Apple's commission and VAT, paid every three months.</p>
 <p>You get:</p>
 <ul><li>Everything in the Full Game</li><li>${n}'s colours on the game's home screen</li><li>The club's name on your Super Fan badge</li><li>A gold Super Fan trophy for ${n}</li><li>${n} first in Career and Championship</li></ul>
-<p>We don't learn who bought it, and nor does the club. Grown-up Super Fans (18 and over) can choose to add their name to the ${n} Supporters' Wall on <a href="/play/superfan.html">our Super Fan page</a>.</p>
+<p>We don't learn who bought it, and nor does the club. Grown-up Super Fans (18 and over) can ask for their name to go on the ${n} Supporters' Wall, on <a href="/play/superfan.html">our Super Fan page</a>.</p>
 ${appStore ? `<a class="btn" href="${esc(appStore)}">Get Super Fan in the iPhone App</a>` : '<p class="soon">The iPhone app is still in the changing room, not on the App Store yet.</p>'}
 </div>
 ` : '';
@@ -106,8 +115,6 @@ ${club}<div class="${tone(!fan)} pass"><img src="qr.svg" width="132" height="132
 </body>
 </html>
 `;
-  const words = page.replace(/<[^>]*>/g, ' ');
-  if (NEVER.test(words)) throw new Error(`${c.name}'s page says something it never should: ${NEVER.exec(words)[0]}`);
   write(`${c.slug}/index.html`, page);
 }
 for (const c of clubs) {
